@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Python Personal Project</title>
+<meta name="claude:search" content="A student's Python personal project showcase with two programs that run real Python in the browser through Pyodide. Bug Blaster is an arcade space shooter where you fly a ship and shoot falling cartoon bugs. Python Quiz Master is a multiple-choice quiz on Python fundamentals with a leaderboard. There is also a viewer to read the Python source code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0f1e;--panel:#141a2e;--panel2:#1e2640;--line:#2a3352;--ink:#e2e8f0;--muted:#94a3b8;--green:#4ade80;--green2:#16a34a;--blue:#60a5fa;--blue2:#2563eb;--gold:#facc15;--red:#f87171;--code:#a5f3fc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Space Grotesk',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:#0d1326}
+.brand{font-weight:700;font-size:18px;display:flex;gap:10px;align-items:center}
+.brand svg{flex:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:transparent;color:var(--muted);padding:10px 14px;border-radius:10px;font-weight:500;min-height:44px}
+.tab:hover{background:var(--panel2);color:var(--ink)}
+.tab[aria-current=page]{background:var(--panel2);color:var(--ink)}
+</style>
+<header>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="11" height="11" rx="3" fill="#60a5fa"/><rect x="15" y="15" width="11" height="11" rx="3" fill="#facc15"/><rect x="15" y="2" width="11" height="11" rx="3" fill="#1e2640"/><rect x="2" y="15" width="11" height="11" rx="3" fill="#1e2640"/></svg>
+    My Python Personal Project
+  </div>
+  <nav aria-label="Sections">
+    <button class="tab" data-view="home">Home</button>
+    <button class="tab" data-view="game">Bug Blaster</button>
+    <button class="tab" data-view="quiz">Quiz Master</button>
+    <button class="tab" data-view="code">The code</button>
+  </nav>
+</header>
+
+<main>
+
+<style>
+#view-home{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 40px}
+.hero{display:grid;gap:14px;margin-bottom:34px}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.hero p{color:var(--muted);font-size:17px;max-width:62ch;margin:0}
+.status{display:inline-flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-size:14px;width:fit-content}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:pulse 1s infinite alternate;flex:none}
+body.ready .dot{background:var(--green);animation:none}
+body.failed .dot{background:var(--red);animation:none}
+@keyframes pulse{to{opacity:.3}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .art{background:#070a16;display:grid;place-items:center;padding:18px;border-bottom:1px solid var(--line)}
+.card .art svg{width:100%;max-width:460px;height:auto}
+.card .body{padding:22px 24px 24px;display:grid;gap:8px;flex:1;align-content:start}
+.kind{font-size:13px;font-weight:700}
+.card h2{font-size:30px}
+.card p{margin:0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;min-height:48px;background:var(--panel2);color:var(--ink)}
+.btn:hover{filter:brightness(1.15)}
+.btn.main{background:var(--blue2);color:#fff}
+.btn.go{background:var(--green2);color:#fff}
+.card .btn{margin-top:10px;width:fit-content}
+.note{color:var(--muted);font-size:14px;margin-top:26px}
+.note button{background:none;color:var(--blue);text-decoration:underline;padding:0;min-height:0}
+</style>
+<section id="view-home">
+  <div class="hero">
+    <h1>Two programs I made with Python</h1>
+    <p>A video game and an application, written in Python 3. Real Python runs right here in your browser, so nothing needs to be installed.</p>
+    <div class="status"><span class="dot"></span><span id="load-status">Loading Python…</span></div>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <div class="art">
+        <svg viewBox="0 0 460 220" role="img" aria-label="A blue spaceship shooting at colourful cartoon bugs">
+          <rect width="460" height="220" fill="#070a16"/>
+          <g fill="#cbd5e1"><rect x="40" y="30" width="2" height="2"/><rect x="120" y="70" width="3" height="3"/><rect x="200" y="20" width="2" height="2"/><rect x="390" y="50" width="3" height="3"/><rect x="330" y="160" width="2" height="2"/><rect x="70" y="170" width="2" height="2"/><rect x="420" y="190" width="2" height="2"/><rect x="260" y="110" width="2" height="2"/></g>
+          <defs><g id="svgbug">
+            <g stroke="#4ade80" stroke-width="2" stroke-linecap="round"><path d="M-12 -6 L-24 -12 M-12 2 L-24 -4 M-12 10 L-24 4 M12 -6 L24 -12 M12 2 L24 -4 M12 10 L24 4 M-5 -11 L-11 -22 M5 -11 L11 -22"/></g>
+            <ellipse rx="16" ry="13" fill="#4ade80" stroke="#111827" stroke-width="2"/><path d="M0 -13 V13" stroke="#111827" stroke-width="2"/>
+            <circle cx="-6" cy="-6" r="4" fill="#fff"/><circle cx="6" cy="-6" r="4" fill="#fff"/><circle cx="-6" cy="-5" r="2"/><circle cx="6" cy="-5" r="2"/>
+          </g></defs>
+          <use href="#svgbug" transform="translate(110 60)"/>
+          <use href="#svgbug" transform="translate(300 45) scale(1.1)" style="filter:hue-rotate(260deg)"/>
+          <use href="#svgbug" transform="translate(380 105)" style="filter:hue-rotate(160deg)"/>
+          <use href="#svgbug" transform="translate(70 120) scale(.8)" style="filter:hue-rotate(60deg)"/>
+          <g fill="#fde047"><rect x="228" y="120" width="4" height="14"/><rect x="228" y="80" width="4" height="14"/></g>
+          <circle cx="300" cy="45" r="30" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 6"/>
+          <g transform="translate(230 182)"><path d="M-8 10 L0 30 L8 10Z" fill="#fb923c"/><path d="M0 -28 L-24 16 L0 6 L24 16Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><ellipse cy="-5" rx="6" ry="7" fill="#e0f2fe"/></g>
+        </svg>
+      </div>
+      <div class="body">
+        <span class="kind" style="color:var(--green)">Video game</span>
+        <h2>Bug Blaster</h2>
+        <p>Fly your ship and squash the falling bugs before they crash your code. It gets faster every level.</p>
+        <button class="btn go" data-view="game">Play Bug Blaster ▶</button>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art">
+        <svg viewBox="0 0 460 220" role="img" aria-label="A quiz question about Python code with four answers">
+          <rect width="460" height="220" fill="#070a16"/>
+          <rect x="40" y="22" width="380" height="64" rx="8" fill="#020617" stroke="#1e2640"/>
+          <text x="58" y="48" fill="#a5f3fc" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">for i in range(3):</text>
+          <text x="94" y="70" fill="#a5f3fc" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">print(i)</text>
+          <rect x="40" y="98" width="186" height="42" rx="8" fill="#16a34a"/><text x="58" y="125" fill="#fff" opacity=".6" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">1</text><text x="82" y="125" fill="#fff" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700">0, 1, 2  ✓</text>
+          <rect x="234" y="98" width="186" height="42" rx="8" fill="#1e2640"/><text x="252" y="125" fill="#e2e8f0" opacity=".6" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">2</text><text x="276" y="125" fill="#e2e8f0" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="400">1, 2, 3</text>
+          <rect x="40" y="148" width="186" height="42" rx="8" fill="#1e2640"/><text x="58" y="175" fill="#e2e8f0" opacity=".6" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">3</text><text x="82" y="175" fill="#e2e8f0" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="400">0, 1, 2, 3</text>
+          <rect x="234" y="148" width="186" height="42" rx="8" fill="#1e2640"/><text x="252" y="175" fill="#e2e8f0" opacity=".6" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">4</text><text x="276" y="175" fill="#e2e8f0" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="400">3</text>
+        </svg>
+      </div>
+      <div class="body">
+        <span class="kind" style="color:var(--blue)">Application</span>
+        <h2>Python Quiz Master</h2>
+        <p>Ten questions on variables, data types, loops, functions and conditionals. Get on the leaderboard.</p>
+        <button class="btn main" data-view="quiz">Open Quiz Master ▶</button>
+      </div>
+    </article>
+  </div>
+  <p class="note">Curious how it works? <button data-view="code">Read the Python code</button> behind both programs.</p>
+</section>
+
+<style>
+#view-game{padding:20px clamp(12px,3vw,32px) 32px;display:grid;justify-items:center;gap:14px}
+.housing{position:relative;background:#05070f;border:2px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 0 0 6px #0d1326,0 20px 60px #000a}
+.housing:focus-within{border-color:var(--green)}
+#game-canvas:focus{outline:none}
+#game-canvas{display:block;width:min(600px,calc(100vw - 48px),calc((100vh - 210px) * 600 / 700));aspect-ratio:600/700;height:auto;border-radius:12px;background:#0b0f1e;touch-action:none}
+.wait{position:absolute;inset:10px;display:grid;place-items:center;text-align:center;color:var(--muted);border-radius:12px;background:#0b0f1e}
+body.ready .wait{display:none}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;color:var(--muted);font-size:14px}
+kbd{font:700 12px 'JetBrains Mono',monospace;background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 7px;color:var(--ink)}
+</style>
+<section id="view-game" hidden>
+  <div class="housing">
+    <canvas id="game-canvas" width="600" height="700" tabindex="0" aria-label="Bug Blaster game. Press Enter to start, arrow keys to move, space to shoot."></canvas>
+    <div class="wait"><p>Loading Python…<br>The game starts in a few seconds.</p></div>
+  </div>
+  <div class="keys">
+    <span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> move</span>
+    <span><kbd>Space</kbd> shoot</span>
+    <span><kbd>P</kbd> pause</span>
+    <span><kbd>Enter</kbd> or click to start</span>
+  </div>
+</section>
+
+<style>
+#view-quiz{padding:clamp(20px,4vw,40px) clamp(16px,4vw,40px) 40px}
+#quiz-root{max-width:780px;margin:0 auto}
+.q-title{font-size:clamp(34px,5vw,46px);color:var(--blue)}
+.q-sub{color:var(--muted);margin:6px 0 24px}
+.q-label{font-weight:700;display:block;margin:0 0 6px}
+.q-input{width:100%;font:500 18px 'Space Grotesk',sans-serif;padding:13px 14px;border-radius:12px;border:2px solid var(--panel2);background:var(--panel);color:var(--ink);margin-bottom:20px}
+.q-input:focus{border-color:var(--blue2);outline:none}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:560px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tbtn{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:12px;font-weight:700;min-height:64px;line-height:1.25}
+.tbtn small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.tbtn:hover{background:var(--panel2)}
+.tbtn.on{background:var(--blue2);border-color:var(--blue);color:#fff}
+.tbtn.on small{color:#dbeafe}
+.err{color:var(--red);font-weight:700;min-height:26px;margin:4px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.row .btn{width:100%}
+.big{width:100%;font-size:19px;min-height:56px}
+.q-top{display:flex;justify-content:space-between;font-weight:700;color:var(--muted)}
+.q-top b{color:var(--gold)}
+.bar{height:10px;background:var(--panel2);border-radius:99px;margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue2);border-radius:99px}
+.tag{font-size:13px;font-weight:700;color:var(--blue)}
+.q-text{font-size:clamp(21px,3vw,25px);margin:2px 0 14px}
+pre.code{background:#020617;color:var(--code);font:700 15px/1.55 'JetBrains Mono',monospace;padding:14px 18px;border-radius:12px;border:1px solid var(--panel2);margin:0 0 14px}
+.ans{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:12px 16px;margin-bottom:8px;font-size:17px;min-height:52px}
+.ans b{color:var(--muted);font-family:'JetBrains Mono',monospace}
+.ans:hover:not(:disabled){background:var(--panel2)}
+.ans:disabled{cursor:default}
+.ans.right{background:var(--green2);border-color:var(--green);color:#fff}
+.ans.wrong{background:#b91c1c;border-color:var(--red);color:#fff}
+.ans.right b,.ans.wrong b{color:#fff}
+.feedback{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;min-height:52px}
+#verdict{font-size:24px;font-weight:700}
+.explain{color:var(--muted);margin:6px 0 0}
+.result{text-align:center}
+.result .score{font-size:clamp(64px,12vw,96px);font-weight:700;line-height:1}
+.result h2{font-size:24px;margin:8px 0 22px}
+.review{background:var(--panel);border-radius:14px;padding:6px 18px;margin:8px 0 16px}
+.review div{padding:12px 0;border-bottom:1px solid var(--line)}
+.review div:last-child{border:0}
+.review pre.code{margin:8px 0;font-size:13px;padding:10px 14px}
+.review p{margin:0;color:var(--muted)}
+.lb{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+.lb th,.lb td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lb th{color:var(--muted);font-size:14px}
+.lb tr:last-child td{border:0}
+.lb .r1 td{color:var(--gold);font-weight:700}.lb .r2 td{color:#cbd5e1;font-weight:700}.lb .r3 td{color:#f59e0b;font-weight:700}
+.empty{background:var(--panel);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
+</style>
+<section id="view-quiz" hidden>
+  <div id="quiz-root"><p class="empty">Loading Python… the quiz will appear in a few seconds.</p></div>
+</section>
+
+<style>
+#view-code{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,40px) 40px}
+#view-code h2{font-size:clamp(30px,4.5vw,42px);margin-bottom:8px}
+#view-code > p{color:var(--muted);margin:0 0 18px;max-width:68ch}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.files button{background:var(--panel);border:2px solid var(--panel2);border-radius:10px;padding:8px 14px;font:700 14px 'JetBrains Mono',monospace;min-height:44px}
+.files button[aria-pressed=true]{border-color:var(--blue);background:var(--panel2)}
+#code-view{background:#020617;color:#cbd5e1;font:500 13.5px/1.6 'JetBrains Mono',monospace;padding:18px 20px;border-radius:14px;border:1px solid var(--line);max-height:70vh;margin:0;tab-size:4}
+#code-info{color:var(--muted);font-size:14px;margin:0 0 10px}
+</style>
+<section id="view-code" hidden>
+  <h2>The Python code</h2>
+  <p>This is the exact Python that runs on this page. It's the same game and app as my desktop versions, but it draws in the browser instead of a tkinter window.</p>
+  <div class="files">
+    <button data-file="py-game" aria-pressed="true">bug_blaster.py</button>
+    <button data-file="py-quiz" aria-pressed="false">quiz_master.py</button>
+  </div>
+  <p id="code-info"></p>
+  <pre id="code-view"></pre>
+</section>
+
+</main>
+
+<style>
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 28px}
+</style>
+<footer id="footer">Made with Python, running in the browser with Pyodide</footer>
+
+<script type="text/x-python" id="py-game">
+"""
+BUG BLASTER - a video game made with Python (web version)
+==========================================================
+
+Squash the falling bugs before they crash your code!
+This is the same game as the desktop version, but instead of a tkinter
+window it draws on an HTML canvas, using Pyodide to run Python in the browser.
+
+Controls: arrows or A/D move, Space shoots, P pauses, Enter starts.
+"""
+
+import math
+import random
+from js import document, window
+from pyodide.ffi import create_proxy
+
+# ----------------------------------------------------------------------------
+# Settings (constants)
+# ----------------------------------------------------------------------------
+WIDTH = 600
+HEIGHT = 700
+STEP_MS = 1000 / 60      # the game updates 60 times a second
+
+PLAYER_Y = 640
+PLAYER_SPEED = 7
+BULLET_SPEED = 11
+SHOT_COOLDOWN = 9
+
+START_LIVES = 3
+MAX_LIVES = 5
+POINTS_PER_BUG = 10
+POINTS_PER_LEVEL = 150
+DOUBLE_SHOT_LEVEL = 5
+
+BG_COLOUR = "#0b0f1e"
+BUG_COLOURS = ["#4ade80", "#facc15", "#f87171", "#60a5fa", "#c084fc"]
+FONT = "'Space Grotesk', Helvetica, sans-serif"
+HIGH_SCORE_KEY = "bug-blaster-high-score"
+
+# Turn browser key names into simple names
+KEY_NAMES = {"ArrowLeft": "left", "ArrowRight": "right", " ": "space",
+             "Enter": "return", "Escape": "escape"}
+
+
+# ----------------------------------------------------------------------------
+# Saving the high score (in the browser's storage)
+# ----------------------------------------------------------------------------
+def load_high_score():
+    try:
+        value = window.localStorage.getItem(HIGH_SCORE_KEY)
+        return int(value) if value else 0
+    except Exception:
+        return 0
+
+
+def save_high_score(score):
+    try:
+        window.localStorage.setItem(HIGH_SCORE_KEY, str(score))
+    except Exception:
+        pass
+
+
+# ----------------------------------------------------------------------------
+# Drawing a bug once onto a small hidden canvas (a "sprite") so it's fast to reuse
+# ----------------------------------------------------------------------------
+def make_bug_sprite(colour):
+    sprite = document.createElement("canvas")
+    sprite.width = 120
+    sprite.height = 120
+    g = sprite.getContext("2d")
+    g.scale(2, 2)
+    x, y = 30, 32
+
+    g.lineWidth = 2
+    g.lineCap = "round"
+    g.strokeStyle = colour
+    g.beginPath()
+    for dy in (-6, 2, 10):                          # three legs on each side
+        g.moveTo(x - 12, y + dy)
+        g.lineTo(x - 24, y + dy - 6)
+        g.moveTo(x + 12, y + dy)
+        g.lineTo(x + 24, y + dy - 6)
+    g.moveTo(x - 5, y - 11)                         # antennae
+    g.lineTo(x - 11, y - 22)
+    g.moveTo(x + 5, y - 11)
+    g.lineTo(x + 11, y - 22)
+    g.stroke()
+
+    g.beginPath()                                   # body
+    g.ellipse(x, y, 16, 13, 0, 0, 2 * math.pi)
+    g.fillStyle = colour
+    g.fill()
+    g.strokeStyle = "#111827"
+    g.stroke()
+    g.beginPath()                                   # wing line
+    g.moveTo(x, y - 13)
+    g.lineTo(x, y + 13)
+    g.stroke()
+
+    for ex in (-6, 6):                              # eyes
+        g.fillStyle = "white"
+        g.beginPath()
+        g.arc(x + ex, y - 6, 4, 0, 2 * math.pi)
+        g.fill()
+        g.fillStyle = "black"
+        g.beginPath()
+        g.arc(x + ex, y - 5, 2, 0, 2 * math.pi)
+        g.fill()
+    return sprite
+
+
+# ----------------------------------------------------------------------------
+# The game
+# ----------------------------------------------------------------------------
+class BugBlaster:
+    def __init__(self):
+        self.canvas = document.getElementById("game-canvas")
+        self.ctx = self.canvas.getContext("2d")
+        self.sprites = {colour: make_bug_sprite(colour) for colour in BUG_COLOURS}
+
+        self.keys_down = set()
+        self.high_score = load_high_score()
+        self.frame = 0
+        self.time_bank = 0
+        self.state = "menu"          # "menu", "playing", "paused" or "gameover"
+
+        self.stars = []
+        for _ in range(70):
+            size = random.choice([1, 1, 2, 3])
+            self.stars.append({"x": random.randint(0, WIDTH), "y": random.uniform(0, HEIGHT),
+                               "size": size, "speed": size * 0.6})
+        self.reset_values()
+        self.resize()
+
+    def reset_values(self):
+        self.score = 0
+        self.level = 1
+        self.lives = START_LIVES
+        self.bugs = []
+        self.bullets = []
+        self.particles = []
+        self.hearts = []
+        self.shot_timer = 0
+        self.spawn_timer = 30
+        self.message = ""
+        self.message_colour = "white"
+        self.message_timer = 0
+        self.flash_timer = 0
+        self.bullets_fired = 0
+        self.bugs_squashed = 0
+        self.player_x = WIDTH / 2
+        self.new_record = False
+
+    def resize(self):
+        """Make the canvas sharp on high-resolution (Retina) screens."""
+        self.ratio = window.devicePixelRatio or 1
+        self.canvas.width = int(WIDTH * self.ratio)
+        self.canvas.height = int(HEIGHT * self.ratio)
+
+    # ------------------------------------------------------------------ input
+    def key_down(self, event):
+        if window.activeView != "game":
+            return
+        key = KEY_NAMES.get(event.key, str(event.key).lower())
+        if key in ("left", "right", "space", "return"):
+            event.preventDefault()       # stop the page scrolling
+        self.keys_down.add(key)
+        if event.repeat:
+            return
+
+        if self.state in ("menu", "gameover") and key == "return":
+            self.start_game()
+        elif self.state == "playing" and key in ("p", "escape"):
+            self.state = "paused"
+        elif self.state == "paused" and key in ("p", "escape", "return"):
+            self.state = "playing"
+
+    def key_up(self, event):
+        self.keys_down.discard(KEY_NAMES.get(event.key, str(event.key).lower()))
+
+    def clicked(self, event):
+        self.canvas.focus()
+        if self.state in ("menu", "gameover"):
+            self.start_game()
+        elif self.state == "paused":
+            self.state = "playing"
+
+    def auto_pause(self, *args):
+        """Called when you switch tabs or leave the game."""
+        self.keys_down.clear()
+        if self.state == "playing":
+            self.state = "paused"
+
+    # ------------------------------------------------------------ game logic
+    def start_game(self):
+        self.reset_values()
+        self.show_message("GO!", "#4ade80", 45)
+        self.state = "playing"
+
+    def show_message(self, text, colour="white", frames=90):
+        self.message = text
+        self.message_colour = colour
+        self.message_timer = frames
+
+    def fire(self):
+        offsets = [-12, 12] if self.level >= DOUBLE_SHOT_LEVEL else [0]
+        for offset in offsets:
+            self.bullets.append({"x": self.player_x + offset, "y": PLAYER_Y - 30})
+            self.bullets_fired += 1
+
+    def spawn_something(self):
+        x = random.randint(30, WIDTH - 30)
+        if random.random() < 0.04 and self.lives < MAX_LIVES:      # sometimes a heart
+            self.hearts.append({"x": x, "y": -25})
+            return
+        self.bugs.append({
+            "x": x,
+            "y": -25,
+            "colour": random.choice(BUG_COLOURS),
+            "speed": random.uniform(1.4, 2.4) + (self.level - 1) * 0.35,
+            "zigzag": self.level >= 3 and random.random() < 0.35,
+            "phase": random.uniform(0, 2 * math.pi),
+        })
+
+    def explode(self, x, y, colour):
+        for _ in range(14):
+            angle = random.uniform(0, 2 * math.pi)
+            speed = random.uniform(1.5, 5)
+            self.particles.append({"x": x, "y": y, "colour": colour,
+                                   "vx": math.cos(angle) * speed, "vy": math.sin(angle) * speed,
+                                   "size": random.randint(2, 5), "life": random.randint(18, 32)})
+
+    def lose_life(self, reason):
+        self.lives -= 1
+        self.show_message(reason, "#f87171", 70)
+        self.flash_timer = 8
+
+    def game_over(self):
+        self.state = "gameover"
+        self.message = ""
+        self.flash_timer = 0
+        self.new_record = self.score > self.high_score
+        if self.new_record:
+            self.high_score = self.score
+            save_high_score(self.score)
+
+    def move_stars(self):
+        for star in self.stars:
+            star["y"] += star["speed"]
+            if star["y"] > HEIGHT:
+                star["y"] = -star["size"]
+                star["x"] = random.randint(0, WIDTH)
+
+    def update(self):
+        # 1. Move the player
+        dx = 0
+        if "left" in self.keys_down or "a" in self.keys_down:
+            dx -= PLAYER_SPEED
+        if "right" in self.keys_down or "d" in self.keys_down:
+            dx += PLAYER_SPEED
+        self.player_x = min(max(self.player_x + dx, 28), WIDTH - 28)
+
+        # 2. Shooting
+        if self.shot_timer > 0:
+            self.shot_timer -= 1
+        if "space" in self.keys_down and self.shot_timer == 0:
+            self.fire()
+            self.shot_timer = SHOT_COOLDOWN
+
+        # 3. Move bullets
+        for bullet in self.bullets[:]:          # [:] loops over a copy so we can remove safely
+            bullet["y"] -= BULLET_SPEED
+            if bullet["y"] < -20:
+                self.bullets.remove(bullet)
+
+        # 4. Spawn new bugs (faster at higher levels)
+        self.spawn_timer -= 1
+        if self.spawn_timer <= 0:
+            self.spawn_something()
+            self.spawn_timer = max(14, 55 - (self.level - 1) * 5)
+
+        # 5. Move bugs, check the bottom of the screen and the player
+        for bug in self.bugs[:]:
+            if bug["zigzag"]:
+                dx = math.sin(self.frame * 0.06 + bug["phase"]) * 2.5
+                if 20 < bug["x"] + dx < WIDTH - 20:
+                    bug["x"] += dx
+            bug["y"] += bug["speed"]
+
+            if bug["y"] > HEIGHT + 20:
+                self.bugs.remove(bug)
+                self.lose_life("A bug got through!")
+            elif abs(bug["x"] - self.player_x) < 34 and abs(bug["y"] - PLAYER_Y) < 30:
+                self.explode(bug["x"], bug["y"], "#f87171")
+                self.bugs.remove(bug)
+                self.lose_life("Ouch! You got bitten!")
+
+        # 6. Bullets hitting bugs
+        for bullet in self.bullets[:]:
+            for bug in self.bugs:
+                if abs(bullet["x"] - bug["x"]) < 20 and abs(bullet["y"] - bug["y"]) < 18:
+                    self.explode(bug["x"], bug["y"], bug["colour"])
+                    self.bugs.remove(bug)
+                    self.bullets.remove(bullet)
+                    self.score += POINTS_PER_BUG
+                    self.bugs_squashed += 1
+                    break
+
+        # 7. Hearts (extra lives)
+        for heart in self.hearts[:]:
+            heart["y"] += 2.5
+            if abs(heart["x"] - self.player_x) < 34 and abs(heart["y"] - PLAYER_Y) < 34:
+                self.hearts.remove(heart)
+                self.lives = min(self.lives + 1, MAX_LIVES)
+                self.show_message("+1 LIFE!", "#f472b6", 60)
+            elif heart["y"] > HEIGHT + 30:
+                self.hearts.remove(heart)
+
+        # 8. Particles
+        for p in self.particles[:]:
+            p["x"] += p["vx"]
+            p["y"] += p["vy"]
+            p["vy"] += 0.15                     # a little gravity
+            p["life"] -= 1
+            if p["life"] <= 0:
+                self.particles.remove(p)
+
+        # 9. Level up
+        new_level = 1 + self.score // POINTS_PER_LEVEL
+        if new_level > self.level:
+            self.level = new_level
+            if self.level == DOUBLE_SHOT_LEVEL:
+                self.show_message(f"LEVEL {self.level}!\nDouble blaster unlocked!", "#facc15", 120)
+            else:
+                self.show_message(f"LEVEL {self.level}!", "#a5f3fc", 90)
+
+        # 10. Timers
+        if self.message_timer > 0:
+            self.message_timer -= 1
+            if self.message_timer == 0:
+                self.message = ""
+        if self.flash_timer > 0:
+            self.flash_timer -= 1
+
+        if self.lives <= 0:
+            self.game_over()
+
+    # ---------------------------------------------------------------- drawing
+    def text(self, words, x, y, size, colour="white", bold=False, align="center"):
+        ctx = self.ctx
+        ctx.font = f"{'700' if bold else '400'} {size}px {FONT}"
+        ctx.fillStyle = colour
+        ctx.textAlign = align
+        ctx.textBaseline = "middle"
+        lines = words.split("\n")
+        line_height = size * 1.35
+        top = y - (len(lines) - 1) * line_height / 2
+        for i, line in enumerate(lines):
+            ctx.fillText(line, x, top + i * line_height)
+
+    def panel(self, top, bottom):
+        ctx = self.ctx
+        ctx.fillStyle = "#111827"
+        ctx.fillRect(60, top, WIDTH - 120, bottom - top)
+        ctx.strokeStyle = "#38bdf8"
+        ctx.lineWidth = 3
+        ctx.strokeRect(60, top, WIDTH - 120, bottom - top)
+
+    def draw_ship(self, x, y):
+        ctx = self.ctx
+        ctx.fillStyle = random.choice(["#fb923c", "#f97316", "#fde047"])    # flickering flame
+        ctx.beginPath()
+        ctx.moveTo(x - 8, y + 10)
+        ctx.lineTo(x, y + 28 + random.randint(0, 4))
+        ctx.lineTo(x + 8, y + 10)
+        ctx.fill()
+
+        ctx.beginPath()
+        ctx.moveTo(x, y - 28)
+        ctx.lineTo(x - 24, y + 16)
+        ctx.lineTo(x, y + 6)
+        ctx.lineTo(x + 24, y + 16)
+        ctx.closePath()
+        ctx.fillStyle = "#38bdf8"
+        ctx.fill()
+        ctx.strokeStyle = "#e0f2fe"
+        ctx.lineWidth = 2
+        ctx.stroke()
+
+        ctx.beginPath()
+        ctx.ellipse(x, y - 5, 6, 7, 0, 0, 2 * math.pi)
+        ctx.fillStyle = "#e0f2fe"
+        ctx.fill()
+
+    def draw_bug(self, x, y, colour):
+        self.ctx.drawImage(self.sprites[colour], x - 30, y - 32, 60, 60)
+
+    def draw(self):
+        ctx = self.ctx
+        ctx.setTransform(self.ratio, 0, 0, self.ratio, 0, 0)
+        ctx.globalAlpha = 1
+        ctx.fillStyle = BG_COLOUR
+        ctx.fillRect(0, 0, WIDTH, HEIGHT)
+
+        ctx.fillStyle = "#cbd5e1"
+        for star in self.stars:
+            ctx.fillRect(star["x"], star["y"], star["size"], star["size"])
+
+        if self.state == "menu":
+            self.draw_menu()
+            return
+
+        for heart in self.hearts:
+            self.text("♥", heart["x"], heart["y"], 30, "#f472b6", bold=True)
+        for bug in self.bugs:
+            self.draw_bug(bug["x"], bug["y"], bug["colour"])
+        ctx.fillStyle = "#fde047"
+        for bullet in self.bullets:
+            ctx.fillRect(bullet["x"] - 2, bullet["y"] - 10, 4, 14)
+        for p in self.particles:
+            ctx.globalAlpha = max(p["life"] / 32, 0)
+            ctx.fillStyle = p["colour"]
+            ctx.fillRect(p["x"] - p["size"], p["y"] - p["size"], p["size"] * 2, p["size"] * 2)
+        ctx.globalAlpha = 1
+        self.draw_ship(self.player_x, PLAYER_Y)
+
+        if self.flash_timer > 0:
+            ctx.fillStyle = "rgba(220, 38, 38, 0.28)"
+            ctx.fillRect(0, 0, WIDTH, HEIGHT)
+
+        # Score, level and lives
+        self.text(f"Score: {self.score}", 15, 24, 18, "white", True, "left")
+        self.text(f"Level {self.level}", WIDTH / 2, 24, 18, "#a5f3fc", True)
+        self.text("♥ " * self.lives, WIDTH - 15, 24, 18, "#f472b6", True, "right")
+        if self.message:
+            self.text(self.message, WIDTH / 2, HEIGHT / 2 - 40, 28, self.message_colour, True)
+
+        if self.state == "paused":
+            self.panel(260, 420)
+            self.text("PAUSED", WIDTH / 2, 315, 42, "#38bdf8", True)
+            self.text("Press P or click to continue", WIDTH / 2, 372, 17)
+        elif self.state == "gameover":
+            self.draw_game_over()
+
+    def blink(self):
+        return (self.frame // 30) % 2 == 0
+
+    def draw_menu(self):
+        self.text("BUG BLASTER", WIDTH / 2, 130, 56, "#4ade80", True)
+        self.text("Squash the bugs before they crash your code!", WIDTH / 2, 188, 17, "#cbd5e1")
+        for i, colour in enumerate(BUG_COLOURS):
+            bob = math.sin(self.frame * 0.08 + i) * 5
+            self.draw_bug(150 + i * 75, 270 + bob, colour)
+        self.text("← →  or  A D   move\nSPACE   shoot\nP   pause", WIDTH / 2, 375, 17)
+        self.text("Catch ♥ hearts for extra lives\n"
+                  f"Reach level {DOUBLE_SHOT_LEVEL} to unlock the double blaster", WIDTH / 2, 465, 16, "#cbd5e1")
+        self.text(f"High score: {self.high_score}", WIDTH / 2, 535, 20, "#facc15", True)
+        if self.blink():
+            self.text("Press ENTER or click to start", WIDTH / 2, 600, 24, "#38bdf8", True)
+        self.draw_ship(WIDTH / 2, 665)
+
+    def draw_game_over(self):
+        accuracy = round(100 * self.bugs_squashed / self.bullets_fired) if self.bullets_fired else 0
+        self.panel(170, 560)
+        self.text("GAME OVER", WIDTH / 2, 228, 48, "#f87171", True)
+        self.text(f"Score: {self.score}", WIDTH / 2, 295, 28, "white", True)
+        if self.new_record:
+            self.text("NEW HIGH SCORE!", WIDTH / 2, 340, 22, "#facc15", True)
+        else:
+            self.text(f"High score: {self.high_score}", WIDTH / 2, 340, 19, "#facc15")
+        self.text(f"Bugs squashed: {self.bugs_squashed}\nAccuracy: {accuracy}%\n"
+                  f"Level reached: {self.level}", WIDTH / 2, 422, 17, "#cbd5e1")
+        if self.blink():
+            self.text("Press ENTER to play again", WIDTH / 2, 510, 22, "#38bdf8", True)
+
+    # -------------------------------------------------------------- main loop
+    def step(self, elapsed_ms):
+        """Called by the browser every screen refresh. Runs the game 60 times a second."""
+        self.time_bank += min(elapsed_ms, 100)
+        while self.time_bank >= STEP_MS:
+            self.time_bank -= STEP_MS
+            self.frame += 1
+            self.move_stars()
+            if self.state == "playing":
+                self.update()
+        self.draw()
+
+
+# Start the game and connect it to the browser
+game = BugBlaster()
+window.addEventListener("keydown", create_proxy(game.key_down))
+window.addEventListener("keyup", create_proxy(game.key_up))
+window.addEventListener("blur", create_proxy(game.auto_pause))
+game.canvas.addEventListener("click", create_proxy(game.clicked))
+window.bbStep = create_proxy(game.step)
+window.bbPause = create_proxy(game.auto_pause)
+window.bbResize = create_proxy(lambda *args: game.resize())
+</script>
+
+<script type="text/x-python" id="py-quiz">
+"""
+PYTHON QUIZ MASTER - an application made with Python (web version)
+====================================================================
+
+A quiz that tests people on Python fundamentals: variables, data types,
+loops, functions and conditional statements. Scores go on a leaderboard.
+Python builds the HTML for each screen and reacts to clicks and key presses.
+"""
+
+import html
+import json
+import random
+from js import document, window, Date
+from pyodide.ffi import create_proxy
+
+QUESTIONS_PER_QUIZ = 10
+LEADERBOARD_KEY = "quiz-master-leaderboard"
+
+# ----------------------------------------------------------------------------
+# The question bank. Each question is a dictionary.
+# "answer" is the position (0-3) of the correct option in "options".
+# ----------------------------------------------------------------------------
+QUESTIONS = [
+    # ---------------- Variables ----------------
+    {"topic": "Variables",
+     "question": "What will this code print?",
+     "code": "x = 5\nx = x + 3\nprint(x)",
+     "options": ["8", "5", "3", "x + 3"], "answer": 0,
+     "explanation": "x starts as 5, then x + 3 (which is 8) is stored back into x."},
+    {"topic": "Variables",
+     "question": "Which of these is a valid variable name in Python?",
+     "code": None,
+     "options": ["my_score", "2score", "my-score", "class"], "answer": 0,
+     "explanation": "Names can't start with a number, can't contain '-', and can't be keywords like 'class'."},
+    {"topic": "Variables",
+     "question": "What will this code print?",
+     "code": "a = 10\nb = a\na = 20\nprint(b)",
+     "options": ["10", "20", "30", "a"], "answer": 0,
+     "explanation": "b was given the value 10. Changing a afterwards doesn't change b."},
+    {"topic": "Variables",
+     "question": "What will this code print?",
+     "code": 'name = "Sam"\nprint("Hi " + name)',
+     "options": ["Hi Sam", "Hi name", "Hi + Sam", "An error"], "answer": 0,
+     "explanation": "+ joins (concatenates) two strings together."},
+    {"topic": "Variables",
+     "question": "What will this code print?",
+     "code": "x, y = 1, 2\nx, y = y, x\nprint(x, y)",
+     "options": ["2 1", "1 2", "1 1", "2 2"], "answer": 0,
+     "explanation": "Python can swap two variables in one line."},
+
+    # ---------------- Data types ----------------
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": "print(type(3.0))",
+     "options": ["<class 'float'>", "<class 'int'>", "<class 'str'>", "<class 'bool'>"], "answer": 0,
+     "explanation": "Any number with a decimal point is a float."},
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": 'print("5" + "5")',
+     "options": ["55", "10", "5 5", "An error"], "answer": 0,
+     "explanation": "\"5\" is text (a string), so + joins them instead of adding."},
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": 'print(int("7") + 2)',
+     "options": ["9", "72", "7 2", "An error"], "answer": 0,
+     "explanation": "int() turns the string \"7\" into the number 7, then 7 + 2 = 9."},
+    {"topic": "Data types",
+     "question": "Which data type stores only True or False?",
+     "code": None,
+     "options": ["bool", "int", "str", "list"], "answer": 0,
+     "explanation": "bool (Boolean) values can only be True or False."},
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": 'fruits = ["apple", "banana", "cherry"]\nprint(fruits[1])',
+     "options": ["banana", "apple", "cherry", "An error"], "answer": 0,
+     "explanation": "List positions start at 0, so position 1 is the second item."},
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": 'print(len("Python"))',
+     "options": ["6", "5", "7", "Python"], "answer": 0,
+     "explanation": "len() counts the characters: P-y-t-h-o-n is 6."},
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": "print(7 // 2)",
+     "options": ["3", "3.5", "4", "1"], "answer": 0,
+     "explanation": "// is floor division: it divides and throws away the remainder."},
+    {"topic": "Data types",
+     "question": "What will this code print?",
+     "code": "print(7 % 3)",
+     "options": ["1", "2", "2.33", "21"], "answer": 0,
+     "explanation": "% gives the remainder: 7 divided by 3 is 2 remainder 1."},
+
+    # ---------------- Loops ----------------
+    {"topic": "Loops",
+     "question": "What will this code print?",
+     "code": "for i in range(3):\n    print(i)",
+     "options": ["0, 1, 2 (one per line)", "1, 2, 3 (one per line)",
+                 "0, 1, 2, 3 (one per line)", "3"], "answer": 0,
+     "explanation": "range(3) counts from 0 up to, but not including, 3."},
+    {"topic": "Loops",
+     "question": "What will this code print?",
+     "code": "total = 0\nfor n in range(1, 5):\n    total += n\nprint(total)",
+     "options": ["10", "15", "4", "5"], "answer": 0,
+     "explanation": "range(1, 5) gives 1, 2, 3, 4 and 1 + 2 + 3 + 4 = 10."},
+    {"topic": "Loops",
+     "question": "What will this code print?",
+     "code": "count = 0\nwhile count < 3:\n    count += 1\nprint(count)",
+     "options": ["3", "2", "4", "0"], "answer": 0,
+     "explanation": "The loop keeps adding 1 until count is no longer less than 3."},
+    {"topic": "Loops",
+     "question": "Which keyword stops a loop immediately?",
+     "code": None,
+     "options": ["break", "stop", "exit", "continue"], "answer": 0,
+     "explanation": "break leaves the loop. continue only skips to the next repeat."},
+    {"topic": "Loops",
+     "question": "What will this code print?",
+     "code": 'for letter in "hi":\n    print(letter * 2)',
+     "options": ["hh and ii (one per line)", "hihi", "h and i (one per line)", "An error"], "answer": 0,
+     "explanation": "The loop goes through each letter, and * 2 repeats a string twice."},
+    {"topic": "Loops",
+     "question": "How many numbers does this code print?",
+     "code": "for i in range(2, 10, 2):\n    print(i)",
+     "options": ["4", "5", "8", "10"], "answer": 0,
+     "explanation": "It counts 2, 4, 6, 8 (stepping by 2 and stopping before 10)."},
+
+    # ---------------- Functions ----------------
+    {"topic": "Functions",
+     "question": "What will this code print?",
+     "code": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+     "options": ["5", "23", "a + b", "None"], "answer": 0,
+     "explanation": "The function returns 2 + 3, which is 5."},
+    {"topic": "Functions",
+     "question": "Which keyword is used to create a function in Python?",
+     "code": None,
+     "options": ["def", "function", "func", "make"], "answer": 0,
+     "explanation": "Functions are defined with def, e.g.  def greet():"},
+    {"topic": "Functions",
+     "question": "What will this code print?",
+     "code": 'def greet(name="friend"):\n    return "Hello, " + name\n\nprint(greet())',
+     "options": ["Hello, friend", "Hello, name", "Hello, ", "An error"], "answer": 0,
+     "explanation": "No name was given, so the default value \"friend\" is used."},
+    {"topic": "Functions",
+     "question": "What will this code print?",
+     "code": "def double(n):\n    n * 2\n\nprint(double(4))",
+     "options": ["None", "8", "4", "An error"], "answer": 0,
+     "explanation": "The function never uses return, so it gives back None."},
+    {"topic": "Functions",
+     "question": "What will this code print?",
+     "code": "def square(x):\n    return x * x\n\nprint(square(square(2)))",
+     "options": ["16", "4", "8", "2"], "answer": 0,
+     "explanation": "square(2) is 4, then square(4) is 16."},
+
+    # ---------------- Conditionals ----------------
+    {"topic": "Conditionals",
+     "question": "What will this code print?",
+     "code": 'age = 15\nif age >= 18:\n    print("Adult")\nelse:\n    print("Teen")',
+     "options": ["Teen", "Adult", "Adult and Teen", "Nothing"], "answer": 0,
+     "explanation": "15 >= 18 is False, so the else part runs."},
+    {"topic": "Conditionals",
+     "question": "What will this code print?",
+     "code": 'x = 7\nif x > 10:\n    print("A")\nelif x > 5:\n    print("B")\nelse:\n    print("C")',
+     "options": ["B", "A", "C", "B and C"], "answer": 0,
+     "explanation": "7 isn't > 10, but it is > 5, so the elif runs and the rest is skipped."},
+    {"topic": "Conditionals",
+     "question": "What will this code print?",
+     "code": "print(5 == 5.0)",
+     "options": ["True", "False", "An error", "5"], "answer": 0,
+     "explanation": "== compares values, and 5 and 5.0 have the same value."},
+    {"topic": "Conditionals",
+     "question": "What will this code print?",
+     "code": "print(True and False)",
+     "options": ["False", "True", "None", "An error"], "answer": 0,
+     "explanation": "and is only True when both sides are True."},
+    {"topic": "Conditionals",
+     "question": "What will this code print?",
+     "code": "print(not (3 > 2) or 4 > 1)",
+     "options": ["True", "False", "None", "An error"], "answer": 0,
+     "explanation": "not (3 > 2) is False, but 4 > 1 is True, and False or True is True."},
+    {"topic": "Conditionals",
+     "question": "Which operator checks if two values are NOT equal?",
+     "code": None,
+     "options": ["!=", "=/=", "<>", "=!"], "answer": 0,
+     "explanation": "!= means 'not equal to'."},
+]
+
+TOPICS = ["Mixed", "Variables", "Data types", "Loops", "Functions", "Conditionals"]
+
+
+def esc(text):
+    """Make text safe to put inside HTML."""
+    return html.escape(str(text))
+
+
+# ----------------------------------------------------------------------------
+# Leaderboard (saved in the browser's storage)
+# ----------------------------------------------------------------------------
+def load_leaderboard():
+    try:
+        data = window.localStorage.getItem(LEADERBOARD_KEY)
+        return json.loads(data) if data else []
+    except Exception:
+        return []
+
+
+def save_leaderboard(entries):
+    try:
+        window.localStorage.setItem(LEADERBOARD_KEY, json.dumps(entries))
+    except Exception:
+        pass
+
+
+def add_score(name, score, total, topic):
+    entries = load_leaderboard()
+    entries.append({
+        "name": name,
+        "score": score,
+        "total": total,
+        "percent": round(100 * score / total),
+        "topic": topic,
+        "date": Date.new().toLocaleDateString("en-GB"),
+    })
+    entries.sort(key=lambda e: (e["percent"], e["score"]), reverse=True)
+    save_leaderboard(entries[:50])
+
+
+# ----------------------------------------------------------------------------
+# The app
+# ----------------------------------------------------------------------------
+class QuizApp:
+    def __init__(self):
+        self.root = document.getElementById("quiz-root")
+        self.player_name = ""
+        self.topic = "Mixed"
+        self.screen = "home"
+        self.answered = False
+        self.confirm_reset = False
+        self.root.addEventListener("click", create_proxy(self.on_click))
+        window.addEventListener("keydown", create_proxy(self.on_key))
+        self.show_home()
+
+    # ------------------------------------------------------------- helpers
+    def show(self, screen, page_html):
+        self.screen = screen
+        self.root.innerHTML = page_html
+        window.scrollTo(0, 0)
+
+    def questions_for(self, topic):
+        if topic == "Mixed":
+            return QUESTIONS
+        return [q for q in QUESTIONS if q["topic"] == topic]
+
+    def on_click(self, event):
+        target = event.target.closest("[data-act]")
+        if not target:
+            return
+        action = target.getAttribute("data-act")
+        value = target.getAttribute("data-v")
+        if action == "topic":
+            self.choose_topic(value)
+        elif action == "start":
+            self.start_quiz()
+        elif action == "answer":
+            self.check_answer(int(value))
+        elif action == "next":
+            self.next_question()
+        elif action == "again":
+            self.start_quiz(same_player=True)
+        elif action == "leaderboard":
+            self.show_leaderboard()
+        elif action == "home":
+            self.show_home()
+        elif action == "reset":
+            self.reset_leaderboard()
+
+    def on_key(self, event):
+        if window.activeView != "quiz":
+            return
+        key = event.key
+        if self.screen == "question":
+            if not self.answered and key in ("1", "2", "3", "4"):
+                self.check_answer(int(key) - 1)
+            elif self.answered and key == "Enter":
+                event.preventDefault()
+                self.next_question()
+        elif self.screen == "home" and key == "Enter":
+            self.start_quiz()
+
+    # ---------------------------------------------------------- home screen
+    def show_home(self):
+        self.confirm_reset = False
+        buttons = ""
+        for topic in TOPICS:
+            count = min(QUESTIONS_PER_QUIZ, len(self.questions_for(topic)))
+            selected = " on" if topic == self.topic else ""
+            buttons += (f'<button class="tbtn{selected}" data-act="topic" data-v="{esc(topic)}">'
+                        f'{esc(topic)}<small>{count} questions</small></button>')
+
+        self.show("home", f"""
+            <h1 class="q-title">Python Quiz Master</h1>
+            <p class="q-sub">How well do you know Python? This quiz was made with Python!</p>
+            <label class="q-label" for="qname">Your name</label>
+            <input class="q-input" id="qname" maxlength="20" autocomplete="off"
+                   placeholder="Type your name" value="{esc(self.player_name)}">
+            <span class="q-label">Choose a topic</span>
+            <div class="topics">{buttons}</div>
+            <p class="err" id="qerr"></p>
+            <button class="btn main big" data-act="start">Start quiz ▶</button>
+            <div class="row"><button class="btn" data-act="leaderboard">Leaderboard</button></div>
+        """)
+
+    def choose_topic(self, topic):
+        self.topic = topic
+        for button in self.root.querySelectorAll(".tbtn"):
+            if button.getAttribute("data-v") == topic:
+                button.classList.add("on")
+            else:
+                button.classList.remove("on")
+
+    # ------------------------------------------------------------ the quiz
+    def start_quiz(self, same_player=False):
+        if not same_player:
+            name = document.getElementById("qname").value.strip()[:20]
+            if not name:
+                document.getElementById("qerr").textContent = "Please type your name first!"
+                document.getElementById("qname").focus()
+                return
+            self.player_name = name
+
+        pool = self.questions_for(self.topic)
+        chosen = random.sample(pool, min(QUESTIONS_PER_QUIZ, len(pool)))
+
+        # Shuffle the options so the right answer isn't always in the same place
+        self.quiz = []
+        for q in chosen:
+            correct_text = q["options"][q["answer"]]
+            options = q["options"][:]
+            random.shuffle(options)
+            self.quiz.append({**q, "options": options, "answer": options.index(correct_text)})
+
+        self.question_number = 0
+        self.score = 0
+        self.missed = []
+        self.show_question()
+
+    def show_question(self):
+        q = self.quiz[self.question_number]
+        total = len(self.quiz)
+        self.answered = False
+        progress = 100 * self.question_number / total
+
+        code = f'<pre class="code">{esc(q["code"])}</pre>' if q["code"] else ""
+        answers = ""
+        for i, option in enumerate(q["options"]):
+            answers += f'<button class="ans" data-act="answer" data-v="{i}"><b>{i + 1}</b>{esc(option)}</button>'
+
+        self.show("question", f"""
+            <div class="q-top"><span>Question {self.question_number + 1} of {total}</span>
+                 <b id="qscore">Score: {self.score}</b></div>
+            <div class="bar"><i style="width:{progress:.0f}%"></i></div>
+            <span class="tag">{esc(q["topic"])}</span>
+            <h2 class="q-text">{esc(q["question"])}</h2>
+            {code}
+            <div>{answers}</div>
+            <div class="feedback"><span id="verdict"></span><span id="next-slot"></span></div>
+            <p class="explain" id="explain"></p>
+        """)
+
+    def check_answer(self, choice):
+        if self.answered:
+            return
+        self.answered = True
+        q = self.quiz[self.question_number]
+
+        buttons = self.root.querySelectorAll(".ans")
+        for i in range(buttons.length):
+            buttons.item(i).disabled = True
+        buttons.item(q["answer"]).classList.add("right")
+
+        verdict = document.getElementById("verdict")
+        if choice == q["answer"]:
+            self.score += 1
+            verdict.textContent = random.choice(["Correct!", "Nice one!", "Spot on!", "You got it!"])
+            verdict.style.color = "#4ade80"
+        else:
+            buttons.item(choice).classList.add("wrong")
+            verdict.textContent = "Not quite!"
+            verdict.style.color = "#f87171"
+            self.missed.append(q)
+
+        document.getElementById("explain").textContent = q["explanation"]
+        document.getElementById("qscore").textContent = f"Score: {self.score}"
+
+        last = self.question_number == len(self.quiz) - 1
+        label = "See my results ▶" if last else "Next question ▶"
+        document.getElementById("next-slot").innerHTML = f'<button class="btn main" data-act="next">{label}</button>'
+
+    def next_question(self):
+        self.question_number += 1
+        if self.question_number < len(self.quiz):
+            self.show_question()
+        else:
+            self.show_results()
+
+    # ------------------------------------------------------------- results
+    def show_results(self):
+        total = len(self.quiz)
+        percent = round(100 * self.score / total)
+        add_score(self.player_name, self.score, total, self.topic)
+
+        if percent == 100:
+            message, colour = "Perfect score! You're a Python pro!", "#facc15"
+        elif percent >= 80:
+            message, colour = "Excellent work!", "#4ade80"
+        elif percent >= 50:
+            message, colour = "Good job, keep practising!", "#60a5fa"
+        else:
+            message, colour = "Keep learning. Every programmer starts somewhere!", "#f87171"
+
+        if self.missed:
+            review = '<h3 class="q-label">Questions to review</h3><div class="review">'
+            for q in self.missed:
+                code = f'<pre class="code">{esc(q["code"])}</pre>' if q["code"] else ""
+                review += (f'<div><b>{esc(q["question"])}</b>{code}'
+                           f'<p>Answer: <b style="color:#4ade80">{esc(q["options"][q["answer"]])}</b>'
+                           f' — {esc(q["explanation"])}</p></div>')
+            review += "</div>"
+        else:
+            review = '<p class="empty" style="color:#4ade80">You didn\'t miss a single question!</p>'
+
+        self.show("results", f"""
+            <div class="result">
+              <p class="q-sub" style="margin:0">Well done, {esc(self.player_name)}!</p>
+              <div class="score" style="color:{colour}">{self.score} / {total}</div>
+              <p class="q-sub" style="margin:4px 0 0">{percent}% • {esc(self.topic)}</p>
+              <h2 style="color:{colour}">{esc(message)}</h2>
+            </div>
+            <div class="row" style="margin-bottom:18px">
+              <button class="btn main" data-act="again">Play again</button>
+              <button class="btn" data-act="leaderboard">Leaderboard</button>
+              <button class="btn" data-act="home">Home</button>
+            </div>
+            {review}
+        """)
+
+    # --------------------------------------------------------- leaderboard
+    def show_leaderboard(self):
+        entries = load_leaderboard()[:10]
+        if entries:
+            rows = ""
+            for rank, e in enumerate(entries, start=1):
+                rows += (f'<tr class="r{rank}"><td>{rank}</td><td>{esc(e["name"])}</td>'
+                         f'<td>{e["score"]}/{e["total"]} ({e["percent"]}%)</td>'
+                         f'<td>{esc(e["topic"])}</td><td>{esc(e["date"])}</td></tr>')
+            table = (f'<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>Name</th>'
+                     f'<th>Score</th><th>Topic</th><th>Date</th></tr></thead><tbody>{rows}</tbody></table></div>')
+        else:
+            table = '<p class="empty">No scores yet. Be the first!</p>'
+
+        reset_label = "Click again to delete all scores" if self.confirm_reset else "Reset leaderboard"
+        self.show("leaderboard", f"""
+            <h1 class="q-title" style="color:#facc15">Leaderboard</h1>
+            <p class="q-sub">Top 10 scores on this computer</p>
+            {table}
+            <div class="row" style="margin-top:18px">
+              <button class="btn main" data-act="home">◀ Back</button>
+              <button class="btn" data-act="reset">{reset_label}</button>
+            </div>
+        """)
+
+    def reset_leaderboard(self):
+        if self.confirm_reset:
+            save_leaderboard([])
+            self.confirm_reset = False
+        else:
+            self.confirm_reset = True
+        self.show_leaderboard()
+
+
+app = QuizApp()
+</script>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+{
+  const views = ['home', 'game', 'quiz', 'code'];
+  window.activeView = 'home';
+
+  function show(view) {
+    if (!views.includes(view)) view = 'home';
+    if (window.activeView === 'game' && view !== 'game' && window.bbPause) window.bbPause();
+    window.activeView = view;
+    for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'view-' + view;
+    for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-current', t.dataset.view === view ? 'page' : 'false');
+    if (location.hash.slice(1) !== view) location.hash = view;
+    window.scrollTo(0, 0);
+    if (view === 'game') document.getElementById('game-canvas').focus({preventScroll: true});
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-view]');
+    if (b) { e.preventDefault(); show(b.dataset.view); }
+  });
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1) || 'home');
+
+  // Code viewer
+  const codeView = document.getElementById('code-view');
+  const codeInfo = document.getElementById('code-info');
+  function showFile(id) {
+    const src = document.getElementById(id).textContent.replace(/^\n/, '');
+    codeView.textContent = src;
+    codeInfo.textContent = src.split('\n').length + ' lines of Python';
+    for (const b of document.querySelectorAll('[data-file]')) b.setAttribute('aria-pressed', b.dataset.file === id);
+  }
+  for (const b of document.querySelectorAll('[data-file]')) b.addEventListener('click', () => showFile(b.dataset.file));
+  showFile('py-game');
+
+  // Game loop: the browser calls this on every screen refresh
+  let last = performance.now();
+  function frame(t) {
+    const dt = t - last; last = t;
+    if (window.activeView === 'game' && window.bbStep) {
+      try { window.bbStep(dt); } catch (err) { console.error(err); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && window.bbPause) window.bbPause(); });
+  matchMedia('(resolution: 1dppx)').addEventListener?.('change', () => window.bbResize && window.bbResize());
+
+  // Start Python
+  const status = document.getElementById('load-status');
+  async function boot() {
+    try {
+      if (typeof loadPyodide !== 'function') throw new Error('the Python download was blocked');
+      status.textContent = 'Downloading Python (about 10 MB, first time only)…';
+      const py = await loadPyodide({indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/'});
+      status.textContent = 'Starting the game and the app…';
+      await document.fonts.ready;
+      py.runPython(document.getElementById('py-game').textContent);
+      py.runPython(document.getElementById('py-quiz').textContent);
+      const version = py.runPython('import sys; sys.version.split()[0]');
+      status.textContent = 'Python ' + version + ' is running. Pick one to try!';
+      document.getElementById('footer').textContent = 'Made with Python ' + version + ', running in the browser with Pyodide';
+      document.body.classList.add('ready');
+    } catch (err) {
+      console.error(err);
+      document.body.classList.add('failed');
+      status.textContent = 'Python could not start: ' + (err.message || err).toString().split('\n').slice(-2).join(' ') + '. Check the internet connection and reload the page.';
+    }
+  }
+  boot();
+}
+</script>
+</body>
+</html>
